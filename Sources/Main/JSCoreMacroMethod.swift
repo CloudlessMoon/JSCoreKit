@@ -100,15 +100,15 @@ public extension CoreKitWrapper where Base == UIEdgeInsets {
 public extension CoreKitWrapper where Base == CGPoint {
     
     func ceilPixelValue() -> Base {
-        return CGPoint(x: self.base.x.jsc.ceilPixelValue(), y: self.base.y.jsc.ceilPixelValue())
+        return __JSCGPointCeilPixelValue(self.base)
     }
     
     func roundPixelValue() -> Base {
-        return CGPoint(x: self.base.x.jsc.roundPixelValue(), y: self.base.y.jsc.roundPixelValue())
+        return __JSCGPointRoundPixelValue(self.base)
     }
     
     func floorPixelValue() -> Base {
-        return CGPoint(x: self.base.x.jsc.floorPixelValue(), y: self.base.y.jsc.floorPixelValue())
+        return __JSCGPointFloorPixelValue(self.base)
     }
     
     func toFixed(_ precision: UInt, rule: JSDecimalRoundingRule) -> Base {
@@ -145,15 +145,15 @@ public extension CoreKitWrapper where Base == CGSize {
     }
     
     func ceilPixelValue() -> Base {
-        return CGSize(width: self.base.width.jsc.ceilPixelValue(), height: self.base.height.jsc.ceilPixelValue())
+        return __JSCGSizeCeilPixelValue(self.base)
     }
     
     func roundPixelValue() -> Base {
-        return CGSize(width: self.base.width.jsc.roundPixelValue(), height: self.base.height.jsc.roundPixelValue())
+        return __JSCGSizeRoundPixelValue(self.base)
     }
     
     func floorPixelValue() -> Base {
-        return CGSize(width: self.base.width.jsc.floorPixelValue(), height: self.base.height.jsc.floorPixelValue())
+        return __JSCGSizeFloorPixelValue(self.base)
     }
     
     func toFixed(_ precision: UInt, rule: JSDecimalRoundingRule) -> Base {
@@ -186,31 +186,19 @@ public extension CoreKitWrapper where Base == CGSize {
 public extension CoreKitWrapper where Base == CGRect {
     
     func pixelValue() -> Base {
-        return CGRect(
-            origin: self.base.origin.jsc.roundPixelValue(),
-            size: self.base.size.jsc.ceilPixelValue()
-        )
+        return __JSCGRectPixelValue(self.base)
     }
     
     func ceilPixelValue() -> Base {
-        return CGRect(
-            origin: self.base.origin.jsc.ceilPixelValue(),
-            size: self.base.size.jsc.ceilPixelValue()
-        )
+        return __JSCGRectCeilPixelValue(self.base)
     }
     
     func roundPixelValue() -> Base {
-        return CGRect(
-            origin: self.base.origin.jsc.roundPixelValue(),
-            size: self.base.size.jsc.roundPixelValue()
-        )
+        return __JSCGRectRoundPixelValue(self.base)
     }
     
     func floorPixelValue() -> Base {
-        return CGRect(
-            origin: self.base.origin.jsc.floorPixelValue(),
-            size: self.base.size.jsc.floorPixelValue()
-        )
+        return __JSCGRectFloorPixelValue(self.base)
     }
     
     func toFixed(_ precision: UInt, rule: JSDecimalRoundingRule) -> Base {

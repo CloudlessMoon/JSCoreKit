@@ -20,33 +20,36 @@ typedef NS_ENUM(NSInteger, JSDecimalRoundingRule) {
     JSDecimalRoundingRuleFloor,
 };
 
+/// 判断两个数是否近似相等（误差小于 0.0001），NaN 只与 NaN 相等
+CG_INLINE BOOL
+__JSCGFloatInexactEquals(CGFloat a, CGFloat b) {
+    if (!isnan(a) && !isnan(b)) {
+        return ABS(a - b) < 0.0001;
+    }
+    return isnan(a) && isnan(b);
+}
+
+/// 像素取整的实现。pointScaleFactor 为显示比例，由调用方读取 JSCoreHelper.displayScale 后传入：
+/// 成组的坐标只读一次，避免每个分量都访问一遍 UIKit
+/// 以下算法是由「yoga -> YGPixelGrid.h -> YGRoundValueToPixelGrid」中翻译
 CG_INLINE CGFloat
-__JSCGFloatMakePixelValue(CGFloat value, JSDecimalRoundingRule rule) {
-    /// 以下算法是由「yoga -> YGPixelGrid.h -> YGRoundValueToPixelGrid」中翻译
-    
-    BOOL(^inexactEquals)(CGFloat, CGFloat) = ^BOOL(CGFloat a, CGFloat b) {
-        if (!isnan(a) && !isnan(b)) {
-            return ABS(a - b) < 0.0001;
-        }
-        return isnan(a) && isnan(b);
-    };
-    
-    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+__JSCGFloatMakePixelValue(CGFloat value, JSDecimalRoundingRule rule, CGFloat pointScaleFactor) NS_SWIFT_UNAVAILABLE("") {
     CGFloat scaledValue = value * pointScaleFactor;
-    CGFloat fractial = fmod(scaledValue, 1.0);
+    /// 与 fmod(scaledValue, 1.0) 逐位一致（含 -0 的符号），但少一次 libm 调用
+    CGFloat fractial = copysign(scaledValue - trunc(scaledValue), scaledValue);
     if (fractial < 0) {
         ++fractial;
     }
-    if (inexactEquals(fractial, 0)) {
+    if (__JSCGFloatInexactEquals(fractial, 0)) {
         scaledValue = scaledValue - fractial;
-    } else if (inexactEquals(fractial, 1.0)) {
+    } else if (__JSCGFloatInexactEquals(fractial, 1.0)) {
         scaledValue = scaledValue - fractial + 1.0;
     } else if (rule == JSDecimalRoundingRuleCeil) {
         scaledValue = scaledValue - fractial + 1.0;
     } else if (rule == JSDecimalRoundingRuleFloor) {
         scaledValue = scaledValue - fractial;
     } else if (rule == JSDecimalRoundingRuleRound) {
-        scaledValue = scaledValue - fractial + (!isnan(fractial) && (fractial > 0.5 || inexactEquals(fractial, 0.5)) ? 1.0 : 0.0);
+        scaledValue = scaledValue - fractial + (!isnan(fractial) && (fractial > 0.5 || __JSCGFloatInexactEquals(fractial, 0.5)) ? 1.0 : 0.0);
     } else {
         NSCAssert(NO, @"");
     }
@@ -61,46 +64,43 @@ JSCGFloatSafeValue(CGFloat value) {
 
 CG_INLINE CGFloat
 JSCGFloatCeilPixelValue(CGFloat value) NS_REFINED_FOR_SWIFT {
-    return __JSCGFloatMakePixelValue(value, JSDecimalRoundingRuleCeil);
+    return __JSCGFloatMakePixelValue(value, JSDecimalRoundingRuleCeil, JSCoreHelper.displayScale);
 }
 
 CG_INLINE CGFloat
 JSCGFloatFloorPixelValue(CGFloat value) NS_REFINED_FOR_SWIFT {
-    return __JSCGFloatMakePixelValue(value, JSDecimalRoundingRuleFloor);
+    return __JSCGFloatMakePixelValue(value, JSDecimalRoundingRuleFloor, JSCoreHelper.displayScale);
 }
 
 CG_INLINE CGFloat
 JSCGFloatRoundPixelValue(CGFloat value) NS_REFINED_FOR_SWIFT {
-    return __JSCGFloatMakePixelValue(value, JSDecimalRoundingRuleRound);
+    return __JSCGFloatMakePixelValue(value, JSDecimalRoundingRuleRound, JSCoreHelper.displayScale);
 }
 
+/// 按小数位数与规则取整，NaN / Inf 原样返回。
+/// 与旧实现逐位等价，只是把取整用的 block 换成了直接分支：旧实现每次调用都会堆分配一个 block
 CG_INLINE CGFloat
 JSCGFloatToFixed(CGFloat value, NSUInteger precision, JSDecimalRoundingRule rule) NS_REFINED_FOR_SWIFT {
     if (isnan(value) || isinf(value)) {
         return value;
     }
-    double(^handler)(double) = ^double(double value) {
-        switch (rule) {
-            case JSDecimalRoundingRuleRound:
-                return round(value);
-            case JSDecimalRoundingRuleCeil:
-                return ceil(value);
-            case JSDecimalRoundingRuleFloor:
-                return floor(value);
-            default:
-                NSCAssert(NO, @"");
-                return value;
-        }
-    };
-    if (precision == 0) {
-        return handler(value);
+    double power = precision > 0 ? pow(10, precision) : 1;
+    double result = value * power;
+    switch (rule) {
+        case JSDecimalRoundingRuleRound:
+            result = round(result);
+            break;
+        case JSDecimalRoundingRuleCeil:
+            result = ceil(result);
+            break;
+        case JSDecimalRoundingRuleFloor:
+            result = floor(result);
+            break;
+        default:
+            NSCAssert(NO, @"");
+            break;
     }
-    
-    double power = pow(10, precision);
-    CGFloat result = value * power;
-    result = handler(result);
-    result = result / power;
-    return result;
+    return result / power;
 }
 
 /// 用于居中运算
@@ -225,18 +225,24 @@ JSCGSizeIsValidated(CGSize size) {
 }
 
 CG_INLINE CGSize
-JSCGSizeCeilPixelValue(CGSize value) NS_SWIFT_UNAVAILABLE("请使用CGSize.ceilPixelValue") {
-    return CGSizeMake(JSCGFloatCeilPixelValue(value.width), JSCGFloatCeilPixelValue(value.height));
+JSCGSizeCeilPixelValue(CGSize value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGSizeMake(__JSCGFloatMakePixelValue(value.width, JSDecimalRoundingRuleCeil, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.height, JSDecimalRoundingRuleCeil, pointScaleFactor));
 }
 
 CG_INLINE CGSize
-JSCGSizeRoundPixelValue(CGSize value) NS_SWIFT_UNAVAILABLE("请使用CGSize.roundPixelValue") {
-    return CGSizeMake(JSCGFloatRoundPixelValue(value.width), JSCGFloatRoundPixelValue(value.height));
+JSCGSizeRoundPixelValue(CGSize value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGSizeMake(__JSCGFloatMakePixelValue(value.width, JSDecimalRoundingRuleRound, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.height, JSDecimalRoundingRuleRound, pointScaleFactor));
 }
 
 CG_INLINE CGSize
-JSCGSizeFloorPixelValue(CGSize value) NS_SWIFT_UNAVAILABLE("请使用CGSize.floorPixelValue") {
-    return CGSizeMake(JSCGFloatFloorPixelValue(value.width), JSCGFloatFloorPixelValue(value.height));
+JSCGSizeFloorPixelValue(CGSize value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGSizeMake(__JSCGFloatMakePixelValue(value.width, JSDecimalRoundingRuleFloor, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.height, JSDecimalRoundingRuleFloor, pointScaleFactor));
 }
 
 CG_INLINE CGSize
@@ -278,18 +284,24 @@ JSCGPointSafeValue(CGPoint value) {
 }
 
 CG_INLINE CGPoint
-JSCGPointCeilPixelValue(CGPoint value) NS_SWIFT_UNAVAILABLE("请使用CGPoint.ceilPixelValue") {
-    return CGPointMake(JSCGFloatCeilPixelValue(value.x), JSCGFloatCeilPixelValue(value.y));
+JSCGPointCeilPixelValue(CGPoint value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGPointMake(__JSCGFloatMakePixelValue(value.x, JSDecimalRoundingRuleCeil, pointScaleFactor),
+                       __JSCGFloatMakePixelValue(value.y, JSDecimalRoundingRuleCeil, pointScaleFactor));
 }
 
 CG_INLINE CGPoint
-JSCGPointRoundPixelValue(CGPoint value) NS_SWIFT_UNAVAILABLE("请使用CGPoint.roundPixelValue") {
-    return CGPointMake(JSCGFloatRoundPixelValue(value.x), JSCGFloatRoundPixelValue(value.y));
+JSCGPointRoundPixelValue(CGPoint value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGPointMake(__JSCGFloatMakePixelValue(value.x, JSDecimalRoundingRuleRound, pointScaleFactor),
+                       __JSCGFloatMakePixelValue(value.y, JSDecimalRoundingRuleRound, pointScaleFactor));
 }
 
 CG_INLINE CGPoint
-JSCGPointFloorPixelValue(CGPoint value) NS_SWIFT_UNAVAILABLE("请使用CGPoint.floorPixelValue") {
-    return CGPointMake(JSCGFloatFloorPixelValue(value.x), JSCGFloatFloorPixelValue(value.y));
+JSCGPointFloorPixelValue(CGPoint value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGPointMake(__JSCGFloatMakePixelValue(value.x, JSDecimalRoundingRuleFloor, pointScaleFactor),
+                       __JSCGFloatMakePixelValue(value.y, JSDecimalRoundingRuleFloor, pointScaleFactor));
 }
 
 CG_INLINE CGPoint
@@ -346,35 +358,39 @@ JSCGRectSafeValue(CGRect rect) {
 }
 
 CG_INLINE CGRect
-JSCGRectPixelValue(CGRect value) NS_SWIFT_UNAVAILABLE("请使用CGRect.pixelValue") {
-    return CGRectMake(JSCGFloatRoundPixelValue(value.origin.x),
-                      JSCGFloatRoundPixelValue(value.origin.y),
-                      JSCGFloatCeilPixelValue(value.size.width),
-                      JSCGFloatCeilPixelValue(value.size.height));
+JSCGRectPixelValue(CGRect value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGRectMake(__JSCGFloatMakePixelValue(value.origin.x, JSDecimalRoundingRuleRound, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.origin.y, JSDecimalRoundingRuleRound, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.size.width, JSDecimalRoundingRuleCeil, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.size.height, JSDecimalRoundingRuleCeil, pointScaleFactor));
 }
 
 CG_INLINE CGRect
-JSCGRectCeilPixelValue(CGRect value) NS_SWIFT_UNAVAILABLE("请使用CGRect.ceilPixelValue") {
-    return CGRectMake(JSCGFloatCeilPixelValue(value.origin.x),
-                      JSCGFloatCeilPixelValue(value.origin.y),
-                      JSCGFloatCeilPixelValue(value.size.width),
-                      JSCGFloatCeilPixelValue(value.size.height));
+JSCGRectCeilPixelValue(CGRect value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGRectMake(__JSCGFloatMakePixelValue(value.origin.x, JSDecimalRoundingRuleCeil, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.origin.y, JSDecimalRoundingRuleCeil, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.size.width, JSDecimalRoundingRuleCeil, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.size.height, JSDecimalRoundingRuleCeil, pointScaleFactor));
 }
 
 CG_INLINE CGRect
-JSCGRectRoundPixelValue(CGRect value) NS_SWIFT_UNAVAILABLE("请使用CGRect.roundPixelValue") {
-    return CGRectMake(JSCGFloatRoundPixelValue(value.origin.x),
-                      JSCGFloatRoundPixelValue(value.origin.y),
-                      JSCGFloatRoundPixelValue(value.size.width),
-                      JSCGFloatRoundPixelValue(value.size.height));
+JSCGRectRoundPixelValue(CGRect value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGRectMake(__JSCGFloatMakePixelValue(value.origin.x, JSDecimalRoundingRuleRound, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.origin.y, JSDecimalRoundingRuleRound, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.size.width, JSDecimalRoundingRuleRound, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.size.height, JSDecimalRoundingRuleRound, pointScaleFactor));
 }
 
 CG_INLINE CGRect
-JSCGRectFloorPixelValue(CGRect value) NS_SWIFT_UNAVAILABLE("请使用CGRect.floorPixelValue") {
-    return CGRectMake(JSCGFloatFloorPixelValue(value.origin.x),
-                      JSCGFloatFloorPixelValue(value.origin.y),
-                      JSCGFloatFloorPixelValue(value.size.width),
-                      JSCGFloatFloorPixelValue(value.size.height));
+JSCGRectFloorPixelValue(CGRect value) NS_REFINED_FOR_SWIFT {
+    CGFloat pointScaleFactor = JSCoreHelper.displayScale;
+    return CGRectMake(__JSCGFloatMakePixelValue(value.origin.x, JSDecimalRoundingRuleFloor, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.origin.y, JSDecimalRoundingRuleFloor, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.size.width, JSDecimalRoundingRuleFloor, pointScaleFactor),
+                      __JSCGFloatMakePixelValue(value.size.height, JSDecimalRoundingRuleFloor, pointScaleFactor));
 }
 
 CG_INLINE CGRect
@@ -493,6 +509,11 @@ JSCGRectApplyAffineTransformWithAnchorPoint(CGRect rect, CGAffineTransform t, CG
 
 CG_INLINE BOOL
 JSRuntimeHasOverrideSuperclassMethod(Class targetClass, SEL targetSelector) {
+    if (!targetClass || !targetSelector) {
+        NSCAssert(NO, @"参数无效：class = %@, selector = %@", targetClass, NSStringFromSelector(targetSelector));
+        return NO;
+    }
+    
     Method method = class_getInstanceMethod(targetClass, targetSelector);
     if (!method) return NO;
     
@@ -504,6 +525,10 @@ JSRuntimeHasOverrideSuperclassMethod(Class targetClass, SEL targetSelector) {
 
 CG_INLINE BOOL
 JSRuntimeOverrideImplementation(Class targetClass, SEL targetSelector, id (^implementationBlock)(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void))) {
+    if (!targetClass || !targetSelector || !implementationBlock) {
+        NSCAssert(NO, @"参数无效：class = %@, selector = %@", targetClass, NSStringFromSelector(targetSelector));
+        return NO;
+    }
     Method originMethod = class_getInstanceMethod(targetClass, targetSelector);
     IMP imp = method_getImplementation(originMethod);
     BOOL hasOverride = JSRuntimeHasOverrideSuperclassMethod(targetClass, targetSelector);
