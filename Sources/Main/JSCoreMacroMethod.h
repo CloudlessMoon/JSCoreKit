@@ -22,7 +22,7 @@ typedef NS_ENUM(NSInteger, JSDecimalRoundingRule) {
 
 /// 判断两个数是否近似相等（误差小于 0.0001），NaN 只与 NaN 相等
 CG_INLINE BOOL
-__JSCGFloatInexactEquals(CGFloat a, CGFloat b) {
+__JSCGFloatInexactEquals(CGFloat a, CGFloat b) NS_SWIFT_UNAVAILABLE("") {
     if (!isnan(a) && !isnan(b)) {
         return ABS(a - b) < 0.0001;
     }
