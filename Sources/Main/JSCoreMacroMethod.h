@@ -78,7 +78,6 @@ JSCGFloatRoundPixelValue(CGFloat value) NS_REFINED_FOR_SWIFT {
 }
 
 /// 按小数位数与规则取整，NaN / Inf 原样返回。
-/// 与旧实现逐位等价，只是把取整用的 block 换成了直接分支：旧实现每次调用都会堆分配一个 block
 CG_INLINE CGFloat
 JSCGFloatToFixed(CGFloat value, NSUInteger precision, JSDecimalRoundingRule rule) NS_REFINED_FOR_SWIFT {
     if (isnan(value) || isinf(value)) {
