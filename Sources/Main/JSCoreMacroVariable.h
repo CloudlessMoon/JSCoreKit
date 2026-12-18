@@ -8,7 +8,6 @@
 #ifndef JSCoreMacroVariable_h
 #define JSCoreMacroVariable_h
 
-#import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import "JSCoreWeakProxy.h"
 #import <objc/runtime.h>
