@@ -7,6 +7,8 @@
 
 import UIKit
 
+import JSCoreKitObjC
+
 // MARK: BinaryFloatingPoint
 public extension CoreKitWrapper where Base: BinaryFloatingPoint {
     

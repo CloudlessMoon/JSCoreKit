@@ -7,6 +7,8 @@
 
 import Foundation
 
+import JSCoreKitObjC
+
 public final class WeakProxy<T: AnyObject> {
     
     public var value: T? {

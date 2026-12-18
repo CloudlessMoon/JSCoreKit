@@ -7,18 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		79DCC9B02D4977C06ECDF6DF /* Pods_JSCoreKitExample.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B09EDA1DD0831DEF3349158 /* Pods_JSCoreKitExample.framework */; };
 		7A2BB70F30454EDB0037C818 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2BB70530454EDB0037C818 /* AppDelegate.swift */; };
 		7A2BB71030454EDB0037C818 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2BB70C30454EDB0037C818 /* SceneDelegate.swift */; };
 		7A2BB71130454EDB0037C818 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2BB70D30454EDB0037C818 /* ViewController.swift */; };
 		7A2BB71230454EDB0037C818 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A2BB70630454EDB0037C818 /* Assets.xcassets */; };
 		7A2BB71430454EDB0037C818 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7A2BB70930454EDB0037C818 /* LaunchScreen.storyboard */; };
 		7A2BB71530454EDB0037C818 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7A2BB70B30454EDB0037C818 /* Main.storyboard */; };
+		8C6F8810204F89CFCAC8E0B8 /* JSCoreKitExampleDeps in Frameworks */ = {isa = PBXBuildFile; productRef = D364C6522CDFD8C47FF9F31F /* JSCoreKitExampleDeps */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		488BCC761CD8A8449524962D /* Pods-JSCoreKitExample.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JSCoreKitExample.release.xcconfig"; path = "Target Support Files/Pods-JSCoreKitExample/Pods-JSCoreKitExample.release.xcconfig"; sourceTree = "<group>"; };
-		5B09EDA1DD0831DEF3349158 /* Pods_JSCoreKitExample.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_JSCoreKitExample.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A2BB6DD30454EA30037C818 /* JSCoreKitExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JSCoreKitExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A2BB70530454EDB0037C818 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7A2BB70630454EDB0037C818 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -27,7 +25,6 @@
 		7A2BB70A30454EDB0037C818 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		7A2BB70C30454EDB0037C818 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7A2BB70D30454EDB0037C818 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
-		E3CA5106734A9EE98FD7E1FE /* Pods-JSCoreKitExample.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-JSCoreKitExample.debug.xcconfig"; path = "Target Support Files/Pods-JSCoreKitExample/Pods-JSCoreKitExample.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -35,7 +32,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				79DCC9B02D4977C06ECDF6DF /* Pods_JSCoreKitExample.framework in Frameworks */,
+				8C6F8810204F89CFCAC8E0B8 /* JSCoreKitExampleDeps in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -47,8 +44,6 @@
 			children = (
 				7A2BB70E30454EDB0037C818 /* JSCoreKitExample */,
 				7A2BB6DE30454EA30037C818 /* Products */,
-				CAEE45EBAA28F7437E3054EF /* Pods */,
-				A3D9721F1147A878D13E0D47 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -74,23 +69,6 @@
 			path = JSCoreKitExample;
 			sourceTree = "<group>";
 		};
-		A3D9721F1147A878D13E0D47 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				5B09EDA1DD0831DEF3349158 /* Pods_JSCoreKitExample.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		CAEE45EBAA28F7437E3054EF /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				E3CA5106734A9EE98FD7E1FE /* Pods-JSCoreKitExample.debug.xcconfig */,
-				488BCC761CD8A8449524962D /* Pods-JSCoreKitExample.release.xcconfig */,
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -98,18 +76,18 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7A2BB6F030454EA40037C818 /* Build configuration list for PBXNativeTarget "JSCoreKitExample" */;
 			buildPhases = (
-				1B39DAFA1429C6C2E3C00B8A /* [CP] Check Pods Manifest.lock */,
 				7A2BB6D930454EA30037C818 /* Sources */,
 				7A2BB6DA30454EA30037C818 /* Frameworks */,
 				7A2BB6DB30454EA30037C818 /* Resources */,
-				DCDE2DC52B93B1EC9F55030A /* [CP] Embed Pods Frameworks */,
-				7A2BB716304550230037C818 /* ShellScript */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = JSCoreKitExample;
+			packageProductDependencies = (
+				D364C6522CDFD8C47FF9F31F /* JSCoreKitExampleDeps */,
+			);
 			productName = JSCoreKitExample;
 			productReference = 7A2BB6DD30454EA30037C818 /* JSCoreKitExample.app */;
 			productType = "com.apple.product-type.application";
@@ -137,6 +115,9 @@
 				Base,
 			);
 			mainGroup = 7A2BB6D430454EA30037C818;
+			packageReferences = (
+				386CD56D6C422CD304CF7C51 /* XCLocalSwiftPackageReference "JSCoreKitExamplePackage" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7A2BB6DE30454EA30037C818 /* Products */;
 			projectDirPath = "";
@@ -159,69 +140,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		1B39DAFA1429C6C2E3C00B8A /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-JSCoreKitExample-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7A2BB716304550230037C818 /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "${PODS_ROOT}/SwiftLint/swiftlint --strict\n";
-		};
-		DCDE2DC52B93B1EC9F55030A /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-JSCoreKitExample/Pods-JSCoreKitExample-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			inputPaths = (
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-JSCoreKitExample/Pods-JSCoreKitExample-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-JSCoreKitExample/Pods-JSCoreKitExample-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		7A2BB6D930454EA30037C818 /* Sources */ = {
@@ -258,7 +176,6 @@
 /* Begin XCBuildConfiguration section */
 		7A2BB6F130454EA40037C818 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E3CA5106734A9EE98FD7E1FE /* Pods-JSCoreKitExample.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -293,7 +210,6 @@
 		};
 		7A2BB6F230454EA40037C818 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 488BCC761CD8A8449524962D /* Pods-JSCoreKitExample.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -379,7 +295,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -437,7 +353,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -469,6 +385,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		386CD56D6C422CD304CF7C51 /* XCLocalSwiftPackageReference "JSCoreKitExamplePackage" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = JSCoreKitExamplePackage;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D364C6522CDFD8C47FF9F31F /* JSCoreKitExampleDeps */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 386CD56D6C422CD304CF7C51 /* XCLocalSwiftPackageReference "JSCoreKitExamplePackage" */;
+			productName = JSCoreKitExampleDeps;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 7A2BB6D530454EA30037C818 /* Project object */;
 }
